@@ -4,26 +4,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Human Agent Demo</title>
+  <title>Human Agent Demo | Reactive Agent</title>
+  <link rel="icon" href="data:," />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0f172a);
+      --text: light-dark(#1e293b, #f1f5f9);
+      --surface: light-dark(#f8fafc, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --focus: light-dark(#0b57d0, #fbbf24);
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
     }
 
     h1 {
-      color: #2c3e50;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
     .description {
-      background-color: #f8f9fa;
+      background-color: var(--surface);
       padding: 15px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -34,63 +46,67 @@
     }
 
     .question-box {
-      background-color: #e8f4fc;
+      background-color: light-dark(#eff6ff, #1e293b);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #3498db;
+      border-left: 5px solid #1d4ed8;
     }
 
     .question {
       font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     .input-group {
       display: flex;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     input,
     button {
-      padding: 10px;
+      padding: 10px 14px;
       font-size: 16px;
+      font-family: inherit;
     }
 
     input {
       flex-grow: 1;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border);
       border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
     }
 
     button {
-      background-color: #3498db;
-      color: white;
+      background-color: #1d4ed8;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     button:hover {
-      background-color: #2980b9;
+      background-color: #1e40af;
     }
 
     .response-box {
-      background-color: #f0f7ff;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #2ecc71;
-      margin-top: 20px;
-      display: none;
+      border-left: 5px solid #15803d;
     }
 
     .response {
       font-size: 16px;
-    }
-
-    .new-question-box {
-      margin-top: 20px;
     }
 
     .preset-buttons {
@@ -101,129 +117,135 @@
     }
 
     .preset-button {
-      background-color: #9b59b6;
-      color: white;
-      border: none;
-      border-radius: 4px;
+      background-color: #6d28d9;
+      color: #ffffff;
       padding: 8px 12px;
-      cursor: pointer;
       font-size: 14px;
     }
 
     .preset-button:hover {
-      background-color: #8e44ad;
+      background-color: #5b21b6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :where(button, input):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Human Agent Demo</h1>
+  <main>
+    <h1>Human Agent Demo</h1>
 
-  <div class="description">
-    <p>This demo showcases the Human Agent, which represents a user interacting with the system. The Human Agent
-      collects responses from the user and makes them available to other agents in the system.</p>
-    <p>In this simple example, the system asks you a question, and your response is captured by the Human Agent. Try
-      answering the question below or asking a different one!</p>
-  </div>
-
-  <div class="container">
-    <div class="question-box">
-      <div id="question" class="question">How old are you?</div>
-      <div class="input-group">
-        <input type="text" id="answer-input" placeholder="Type your answer here">
-        <button id="submit-answer">Submit</button>
-      </div>
+    <div class="description">
+      <p>This demo showcases the Human Agent, which represents a user interacting with the system. The Human Agent
+        collects responses from the user and makes them available to other agents in the system.</p>
+      <p>In this simple example, the system asks you a question, and your response is captured by the Human Agent. Try
+        answering the question below or asking a different one!</p>
     </div>
 
-    <div id="response-box" class="response-box">
-      <h3>Your Response</h3>
-      <div id="response" class="response"></div>
-    </div>
-
-    <div class="new-question-box">
-      <h3>Ask a Different Question</h3>
-      <div class="input-group">
-        <input type="text" id="question-input" placeholder="Type a new question">
-        <button id="ask-question">Ask</button>
+    <div class="container">
+      <div class="question-box">
+        <div id="question" class="question">How old are you?</div>
+        <form id="answer-form">
+          <label for="answer-input" class="field-label">Your answer</label>
+          <div class="input-group">
+            <input type="text" id="answer-input" placeholder="Type your answer here">
+            <button id="submit-answer" type="submit">Submit</button>
+          </div>
+        </form>
       </div>
 
-      <div class="preset-buttons">
-        <button class="preset-button" data-question="What is your name?">What is your name?</button>
-        <button class="preset-button" data-question="Where are you from?">Where are you from?</button>
-        <button class="preset-button" data-question="What do you do for work?">What do you do for work?</button>
-        <button class="preset-button" data-question="What are your hobbies?">What are your hobbies?</button>
+      <div id="response-box" class="response-box" role="status" aria-live="polite" hidden>
+        <h2>Your Response</h2>
+        <div id="response" class="response"></div>
+      </div>
+
+      <div class="new-question-box">
+        <h2>Ask a Different Question</h2>
+        <form id="question-form">
+          <label for="question-input" class="field-label">New question</label>
+          <div class="input-group">
+            <input type="text" id="question-input" placeholder="Type a new question">
+            <button id="ask-question" type="submit">Ask</button>
+          </div>
+        </form>
+
+        <div class="preset-buttons">
+          <button type="button" class="preset-button" data-question="What is your name?">What is your name?</button>
+          <button type="button" class="preset-button" data-question="Where are you from?">Where are you from?</button>
+          <button type="button" class="preset-button" data-question="What do you do for work?">What do you do for work?</button>
+          <button type="button" class="preset-button" data-question="What are your hobbies?">What are your hobbies?</button>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { effect } from "@preact/signals-core";
     import { Human } from "@paulkinlan/reactive-agent";
 
-    // DOM Elements
-    const questionElement = document.getElementById('question');
-    const answerInput = document.getElementById('answer-input');
-    const submitAnswer = document.getElementById('submit-answer');
-    const responseBox = document.getElementById('response-box');
-    const responseElement = document.getElementById('response');
-    const questionInput = document.getElementById('question-input');
-    const askQuestion = document.getElementById('ask-question');
-    const presetButtons = document.querySelectorAll('.preset-button');
+    const questionElement = document.getElementById("question");
+    const answerForm = document.getElementById("answer-form");
+    const answerInput = document.getElementById("answer-input");
+    const responseBox = document.getElementById("response-box");
+    const responseElement = document.getElementById("response");
+    const questionForm = document.getElementById("question-form");
+    const questionInput = document.getElementById("question-input");
+    const presetButtons = document.querySelectorAll(".preset-button");
 
-    // Create the Human agent
-    const human = new Human((context) => {
+    let pendingResolve = null;
+
+    answerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = answerInput.value.trim();
+      if (!answer || !pendingResolve) return;
+      const resolve = pendingResolve;
+      pendingResolve = null;
+      answerInput.value = "";
+      resolve(answer);
+    });
+
+    const human = new Human(() => {
       return new Promise((resolve) => {
-        // Wait for the human response
-        submitAnswer.onclick = () => {
-          const answer = answerInput.value.trim();
-          if (!answer) return;
-
-          // Resolve the promise with the answer
-          resolve(answer);
-        };
+        pendingResolve = resolve;
       });
     });
 
-    // Set the initial question
     human.context.value = "How old are you?";
 
-    // Handle asking a new question
-    askQuestion.addEventListener('click', () => {
+    questionForm.addEventListener("submit", (event) => {
+      event.preventDefault();
       const question = questionInput.value.trim();
       if (!question) return;
 
-      // Update the question
       questionElement.textContent = question;
       human.context.value = question;
-
-      // Clear the input and response
-      questionInput.value = '';
-      responseBox.style.display = 'none';
+      questionInput.value = "";
+      responseBox.hidden = true;
     });
 
-    // Handle preset question buttons
-    presetButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const question = button.getAttribute('data-question');
+    presetButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const question = button.getAttribute("data-question");
+        if (!question) return;
 
-        // Update the question
         questionElement.textContent = question;
         human.context.value = question;
-
-        // Clear the response
-        responseBox.style.display = 'none';
+        responseBox.hidden = true;
       });
     });
 
-    // Effect to handle human responses
     effect(() => {
       if (!human.response.value) return;
 
-      console.log(human.response.value);
-
-      // Display the response
       responseElement.textContent = human.response.value;
-      responseBox.style.display = 'block';
+      responseBox.hidden = false;
     });
   </script>
 </body>

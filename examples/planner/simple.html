@@ -4,26 +4,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Planner Demo</title>
+  <title>Simple Planner Demo | Reactive Agent</title>
+  <link rel="icon" href="data:," />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0f172a);
+      --text: light-dark(#1e293b, #f1f5f9);
+      --muted: light-dark(#475569, #cbd5e1);
+      --surface: light-dark(#f8fafc, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --focus: light-dark(#0b57d0, #fbbf24);
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
     }
 
     h1 {
-      color: #2c3e50;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
     .description {
-      background-color: #f8f9fa;
+      background-color: var(--surface);
       padding: 15px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -31,6 +44,12 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     .input-group {
@@ -42,15 +61,18 @@
     input,
     button,
     textarea {
-      padding: 10px;
+      padding: 10px 14px;
       font-size: 16px;
+      font-family: inherit;
     }
 
     input,
     textarea {
       flex-grow: 1;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border);
       border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
     }
 
     textarea {
@@ -59,256 +81,260 @@
     }
 
     button {
-      background-color: #16a085;
-      color: white;
+      background-color: #0f766e;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     button:hover {
-      background-color: #138a72;
+      background-color: #115e59;
     }
 
     .topic-section {
-      background-color: #e8f6f3;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #16a085;
+      border-left: 5px solid #0f766e;
     }
 
     .questions-section {
-      background-color: #f0f7ff;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #3498db;
-      margin-top: 20px;
+      border-left: 5px solid #1d4ed8;
     }
 
     .question-item {
-      background-color: #fff;
+      background-color: var(--bg);
       padding: 15px;
       border-radius: 5px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
     }
 
     .question-number {
       display: inline-block;
-      background-color: #3498db;
-      color: white;
+      background-color: #1d4ed8;
+      color: #ffffff;
       width: 24px;
       height: 24px;
       text-align: center;
       line-height: 24px;
       border-radius: 50%;
       margin-right: 10px;
+      font-weight: 700;
     }
 
     .answer-input {
       margin-top: 10px;
       width: 100%;
+      box-sizing: border-box;
     }
 
     .blog-preview {
-      background-color: #f9f9f9;
+      background-color: var(--surface);
       padding: 20px;
       border-radius: 5px;
-      margin-top: 20px;
-      border: 1px solid #ddd;
-    }
-
-    .blog-title {
-      font-size: 24px;
-      margin-bottom: 5px;
-    }
-
-    .blog-author {
-      color: #7f8c8d;
-      font-style: italic;
-      margin-bottom: 15px;
+      border: 1px solid var(--border);
     }
 
     .blog-content {
       white-space: pre-wrap;
     }
 
-    .hidden {
-      display: none;
+    .status-banner {
+      background-color: light-dark(#fef3c7, #451a03);
+      color: light-dark(#78350f, #fde68a);
+      padding: 12px 15px;
+      border-radius: 6px;
+      border-left: 5px solid #d97706;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     .loading {
       text-align: center;
       padding: 20px;
       font-style: italic;
-      color: #7f8c8d;
+      color: var(--muted);
+    }
+
+    :where(button, input, textarea):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Blog Post Planner</h1>
+  <main>
+    <h1>Blog Post Planner</h1>
 
-  <div class="description">
-    <p>This demo uses a Planner Agent to help you create a blog post. The Planner will generate 3-5 questions to collect
-      information for your blog post, including the title, author, and content.</p>
-    <p>Start by entering a topic for your blog post, then answer the questions to generate a preview of your post.</p>
-  </div>
+    <div class="description">
+      <p>This demo uses a Planner Agent to help you create a blog post. The Planner will generate 3-5 questions to collect
+        information for your blog post, including the title, author, and content.</p>
+      <p>Start by entering a topic for your blog post, then answer the questions to generate a preview of your post.</p>
+    </div>
 
-  <div class="container">
-    <div class="topic-section">
-      <h3>Blog Topic</h3>
-      <div class="input-group">
-        <input type="text" id="topic-input"
-          placeholder="Enter a topic for your blog post (e.g., Cars, Travel, Technology)" value="Cars">
-        <button id="generate-button">Generate Questions</button>
+    <div class="container">
+      <div class="topic-section">
+        <h2>Blog Topic</h2>
+        <form id="topic-form">
+          <label for="topic-input" class="field-label">Topic</label>
+          <div class="input-group">
+            <input type="text" id="topic-input"
+              placeholder="Enter a topic for your blog post (e.g., Cars, Travel, Technology)" value="Cars">
+            <button id="generate-button" type="submit">Generate Questions</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <div id="loading" class="loading" hidden>
+        Generating questions for your blog post...
+      </div>
+
+      <div id="questions-section" class="questions-section" hidden>
+        <h2>Answer These Questions</h2>
+        <div id="questions-container"></div>
+      </div>
+
+      <div id="blog-preview" class="blog-preview" hidden>
+        <h2>Blog Post Preview</h2>
+        <div class="blog-content" id="preview-content">Your blog content will appear here...</div>
+        <button type="button" id="new-blog-button" style="margin-top: 20px;">Create New Blog Post</button>
       </div>
     </div>
-
-    <div id="loading" class="loading hidden">
-      Generating questions for your blog post...
-    </div>
-
-    <div id="questions-section" class="questions-section hidden">
-      <h3>Answer These Questions</h3>
-      <div id="questions-container"></div>
-    </div>
-
-    <div id="blog-preview" class="blog-preview hidden">
-      <h3>Blog Post Preview</h3>
-      <div class="blog-title" id="preview-title">Your Blog Title</div>
-      <div class="blog-author" id="preview-author">By Author Name</div>
-      <div class="blog-content" id="preview-content">Your blog content will appear here...</div>
-      <button id="new-blog-button" style="margin-top: 20px;">Create New Blog Post</button>
-    </div>
-  </div>
+  </main>
 
   <script type="module">
     import { effect } from "@preact/signals-core";
     import { Human, Planner, Agent } from "@paulkinlan/reactive-agent";
 
-    // DOM Elements
-    const topicInput = document.getElementById('topic-input');
-    const generateButton = document.getElementById('generate-button');
-    const loadingElement = document.getElementById('loading');
-    const questionsSection = document.getElementById('questions-section');
-    const questionsContainer = document.getElementById('questions-container');
-    const blogPreview = document.getElementById('blog-preview');
-    const previewTitle = document.getElementById('preview-title');
-    const previewAuthor = document.getElementById('preview-author');
-    const previewContent = document.getElementById('preview-content');
-    const newBlogButton = document.getElementById('new-blog-button');
+    const topicForm = document.getElementById("topic-form");
+    const topicInput = document.getElementById("topic-input");
+    const loadingElement = document.getElementById("loading");
+    const statusBanner = document.getElementById("status-banner");
+    const questionsSection = document.getElementById("questions-section");
+    const questionsContainer = document.getElementById("questions-container");
+    const blogPreview = document.getElementById("blog-preview");
+    const previewContent = document.getElementById("preview-content");
+    const newBlogButton = document.getElementById("new-blog-button");
 
     const addQuestionUI = (question, index) => {
-      const questionItem = document.createElement('div');
-      questionItem.className = 'question-item';
+      loadingElement.hidden = true;
+      const questionItem = document.createElement("div");
+      questionItem.className = "question-item";
 
-      const questionText = document.createElement('div');
-      questionText.innerHTML = `<span class="question-number">${index + 1}</span> ${question}`;
+      const questionText = document.createElement("div");
+      const badge = document.createElement("span");
+      badge.className = "question-number";
+      badge.textContent = String(index + 1);
+      questionText.append(badge, document.createTextNode(String(question)));
 
-      const answerInput = document.createElement('textarea');
-      answerInput.className = 'answer-input';
-      answerInput.placeholder = 'Type your answer here...';
+      const answerInput = document.createElement("textarea");
+      answerInput.className = "answer-input";
+      answerInput.placeholder = "Type your answer here...";
+      answerInput.setAttribute("aria-label", `Answer for question ${index + 1}`);
 
-      const button = document.createElement('button');
-      button.textContent = 'Submit';
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Submit";
 
-      questionItem.appendChild(questionText);
-      questionItem.appendChild(answerInput);
-      questionItem.appendChild(button);
-      questionsContainer.appendChild(questionItem);
+      questionItem.append(questionText, answerInput, button);
+      questionsContainer.append(questionItem);
 
       return new Promise((resolve) => {
-        // Wait for the human response
-        button.addEventListener('click', () => {
+        button.addEventListener("click", () => {
           const answer = answerInput.value.trim();
           if (!answer) return;
-
-          // Set the human response
+          button.disabled = true;
+          answerInput.readOnly = true;
           resolve(answer);
         });
       });
-    }
+    };
 
-    // Create the agents
     let questionCount = 0;
     const human = new Human(async (context) => {
-      // Add UI for human responses
-      return await addQuestionUI(context, questionCount++);
-      // We need to wait for an answer from the user.
+      return addQuestionUI(context, questionCount++);
     });
+
     const planner = new Planner({
       task: "The user is creating a blog post. Come up with 3-5 questions to collect just enough information from the user to create a draft blog post. The post will require a title, an author and the post body. Return JSON as described above.",
-      loop: human
+      loop: human,
     });
+
     const blogPostCreator = new Agent({
       persona: "You are a blog post creator. You take the user's answers and create a blog post with a title, author, and content.",
-      task: "Create a blog post based on the user's answers."
+      task: "Create a blog post based on the user's answers.",
     });
 
-    // Track questions and answers
-    let questions = [];
-    let answers = [];
-    let currentQuestionIndex = 0;
+    if ("LanguageModel" in globalThis && typeof globalThis.LanguageModel?.availability === "function") {
+      globalThis.LanguageModel.availability().then((status) => {
+        if (status !== "available") {
+          statusBanner.textContent = `Chrome Prompt API model status: ${status}. On-device generation requires the Gemini Nano model.`;
+          statusBanner.hidden = false;
+        }
+      });
+    } else if (!("ai" in globalThis)) {
+      statusBanner.textContent = "Chrome Prompt API is not enabled in this browser.";
+      statusBanner.hidden = false;
+    }
 
-    // Generate questions based on the topic
-    generateButton.addEventListener('click', () => {
-      // Reset state
-      questions = [];
-      answers = [];
-      currentQuestionIndex = 0;
-      questionsContainer.innerHTML = '';
-      blogPreview.classList.add('hidden');
+    topicForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      questionCount = 0;
+      questionsContainer.replaceChildren();
+      blogPreview.hidden = true;
+      statusBanner.hidden = true;
+      questionsSection.hidden = false;
+      loadingElement.hidden = false;
 
-      // Show loading
-      questionsSection.classList.remove('hidden');
-      loadingElement.classList.remove('hidden');
-
-      // Set the topic
-      const topic = topicInput.value.trim() || 'General Blog Post';
+      const topic = topicInput.value.trim() || "General Blog Post";
       planner.context.value = topic;
     });
 
-
-    // Create a new blog post
-    newBlogButton.addEventListener('click', () => {
-      // Reset UI
-      questionsSection.classList.add('hidden');
-      blogPreview.classList.add('hidden');
-
-      // Clear the topic
-      topicInput.value = '';
+    newBlogButton.addEventListener("click", () => {
+      questionsSection.hidden = true;
+      blogPreview.hidden = true;
+      statusBanner.hidden = true;
+      topicInput.value = "";
       topicInput.focus();
     });
 
-    // Effect to handle planner responses
     effect(() => {
-      if (!planner.response.value || planner.response.length == 0) return;
-
-      // Get the questions
-      questions = planner.response.value;
-      console.log("Questions:", questions);
-
-      // Hide loading
-      loadingElement.classList.add('hidden');
-      questionsSection.classList.remove('hidden');
-
-      blogPostCreator.context.value = questions.map(response => `${response.task}: ${response.immediateResult}`).join("\n");
+      const error = planner.error.value || blogPostCreator.error.value || human.error.value;
+      if (!error) return;
+      loadingElement.hidden = true;
+      statusBanner.textContent = error.message;
+      statusBanner.hidden = false;
     });
 
     effect(() => {
-      // Show the preview
-      if (blogPostCreator.response.value == undefined || blogPostCreator.response.value.length == 0) { return; }
+      const questions = planner.response.value;
+      if (!Array.isArray(questions) || questions.length === 0) return;
 
-      blogPreview.classList.remove('hidden');
+      loadingElement.hidden = true;
+      questionsSection.hidden = false;
 
-      previewContent.innerText = blogPostCreator.response.value;
-    })
+      blogPostCreator.context.value = questions
+        .map((response) => `${response.task}: ${response.immediateResult}`)
+        .join("\n");
+    });
 
-    // Effect to log human responses
     effect(() => {
-      if (!human.response.value) return;
-      console.log("Human response:", human.response.value);
+      const post = blogPostCreator.response.value;
+      if (!post) return;
+
+      blogPreview.hidden = false;
+      previewContent.textContent = post;
     });
   </script>
 </body>

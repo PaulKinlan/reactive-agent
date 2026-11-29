@@ -4,26 +4,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Human Agent Demo</title>
+  <title>Human Agent Prompt Demo | Reactive Agent</title>
+  <link rel="icon" href="data:," />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0f172a);
+      --text: light-dark(#1e293b, #f1f5f9);
+      --surface: light-dark(#f8fafc, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --focus: light-dark(#0b57d0, #fbbf24);
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
     }
 
     h1 {
-      color: #2c3e50;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
     .description {
-      background-color: #f8f9fa;
+      background-color: var(--surface);
       padding: 15px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -33,134 +45,82 @@
       gap: 20px;
     }
 
-    .question-box {
-      background-color: #e8f4fc;
-      padding: 15px;
-      border-radius: 5px;
-      border-left: 5px solid #3498db;
-    }
-
-    .question {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 15px;
-    }
-
-    .input-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    input,
     button {
-      padding: 10px;
+      align-self: flex-start;
+      padding: 10px 16px;
       font-size: 16px;
-    }
-
-    input {
-      flex-grow: 1;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-
-    button {
-      background-color: #3498db;
-      color: white;
+      font-family: inherit;
+      background-color: #1d4ed8;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     button:hover {
-      background-color: #2980b9;
+      background-color: #1e40af;
     }
 
     .response-box {
-      background-color: #f0f7ff;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #2ecc71;
-      margin-top: 20px;
-      display: none;
+      border-left: 5px solid #15803d;
     }
 
     .response {
       font-size: 16px;
     }
 
-    .new-question-box {
-      margin-top: 20px;
+    [hidden] {
+      display: none !important;
     }
 
-    .preset-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    .preset-button {
-      background-color: #9b59b6;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      padding: 8px 12px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .preset-button:hover {
-      background-color: #8e44ad;
+    :where(button):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Human Agent Demo</h1>
+  <main>
+    <h1>Human Agent Prompt Demo</h1>
 
-  <div class="description">
-    <p>This demo showcases the Human Agent, which represents a user interacting with the system. The Human Agent
-      collects responses from the user and makes them available to other agents in the system.</p>
-    <p>In this simple example, the system asks you a question, and your response is captured by the Human Agent. Try
-      answering the question below or asking a different one!</p>
-  </div>
-
-  <div class="container">
-    <div id="response-box" class="response-box">
-      <h3>Your Response</h3>
-      <div id="response" class="response"></div>
+    <div class="description">
+      <p>This demo showcases the default <code>Human</code> agent behavior using <code>window.prompt()</code>.</p>
+      <p>Click the button below to trigger the prompt and capture your answer reactively.</p>
     </div>
-  </div>
+
+    <div class="container">
+      <button type="button" id="ask-button">Ask Question via Prompt</button>
+
+      <div id="response-box" class="response-box" role="status" aria-live="polite" hidden>
+        <h2>Your Response</h2>
+        <div id="response" class="response"></div>
+      </div>
+    </div>
+  </main>
 
   <script type="module">
     import { effect } from "@preact/signals-core";
     import { Human } from "@paulkinlan/reactive-agent";
 
-    // DOM Elements
-    const questionElement = document.getElementById('question');
-    const answerInput = document.getElementById('answer-input');
-    const submitAnswer = document.getElementById('submit-answer');
-    const responseBox = document.getElementById('response-box');
-    const responseElement = document.getElementById('response');
-    const questionInput = document.getElementById('question-input');
-    const presetButtons = document.querySelectorAll('.preset-button');
+    const askButton = document.getElementById("ask-button");
+    const responseBox = document.getElementById("response-box");
+    const responseElement = document.getElementById("response");
 
-    // Create the Human agent that uses window.prompt
     const human = new Human();
 
-    // Set the initial question
-    human.context.value = "How old are you?";
+    askButton.addEventListener("click", () => {
+      human.context.value = "How old are you?";
+    });
 
-    // Effect to handle human responses
     effect(() => {
       if (!human.response.value) return;
-
-      console.log(human.response.value);
-
-      // Display the response
       responseElement.textContent = human.response.value;
-      responseBox.style.display = 'block';
+      responseBox.hidden = false;
     });
   </script>
 </body>

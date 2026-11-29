@@ -1,12 +1,15 @@
 import { defineConfig } from "vite";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [],
   server: {
     host: "0.0.0.0",
-    hmr: true, // Change this line to false disable auto-refreshing.
+    hmr: true,
   },
   resolve: {
     alias: {
@@ -21,17 +24,13 @@ export default defineConfig({
       },
     },
     rollupOptions: {
-      // make sure to externalize deps that shouldn't be bundled
-      // into your library
       external: ["@preact/signals-core", "@paulkinlan/reactive-prompt"],
       output: {
-        // Provide global variables to use in the UMD build
-        // for externalized deps
         globals: {
           signalsCore: "@preact/signals-core",
         },
       },
     },
-    soucemap: true,
+    sourcemap: true,
   },
 });
