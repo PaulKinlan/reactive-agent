@@ -4,26 +4,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social Media Caption Creator</title>
+  <title>Social Media Caption Creator | Reactive Agent</title>
+  <link rel="icon" href="data:," />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0f172a);
+      --text: light-dark(#1e293b, #f1f5f9);
+      --muted: light-dark(#475569, #cbd5e1);
+      --surface: light-dark(#f8fafc, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --focus: light-dark(#0b57d0, #fbbf24);
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
     }
 
     h1 {
-      color: #2c3e50;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
     .description {
-      background-color: #f8f9fa;
+      background-color: var(--surface);
       padding: 15px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -31,6 +44,12 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     .input-group {
@@ -41,15 +60,18 @@
     input,
     button,
     textarea {
-      padding: 10px;
+      padding: 10px 14px;
       font-size: 16px;
+      font-family: inherit;
     }
 
     input,
     textarea {
       flex-grow: 1;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border);
       border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
     }
 
     textarea {
@@ -58,230 +80,261 @@
     }
 
     button {
-      background-color: #e74c3c;
-      color: white;
+      background-color: #b91c1c;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     button:hover {
-      background-color: #c0392b;
+      background-color: #991b1b;
     }
 
     .question-box {
-      background-color: #fef5e7;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #f39c12;
-      margin-bottom: 20px;
+      border-left: 5px solid #d97706;
     }
 
     .caption-box {
-      background-color: #f5eef8;
+      background-color: var(--surface);
       padding: 20px;
       border-radius: 5px;
-      border-left: 5px solid #8e44ad;
-      margin-top: 20px;
+      border-left: 5px solid #6d28d9;
       white-space: pre-wrap;
     }
 
     .caption-content {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       line-height: 1.8;
     }
 
     .hashtags {
-      color: #3498db;
-      font-weight: bold;
+      color: light-dark(#1d4ed8, #93c5fd);
+      font-weight: 700;
+    }
+
+    .status-banner {
+      background-color: light-dark(#fef3c7, #451a03);
+      color: light-dark(#78350f, #fde68a);
+      padding: 12px 15px;
+      border-radius: 6px;
+      border-left: 5px solid #d97706;
     }
 
     .loading {
       text-align: center;
       padding: 20px;
       font-style: italic;
-      color: #7f8c8d;
+      color: var(--muted);
     }
 
-    .hidden {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    :where(button, input, textarea):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Social Media Caption Creator</h1>
+  <main>
+    <h1>Social Media Caption Creator</h1>
 
-  <div class="description">
-    <p>This demo uses AI agents to create professional social media captions for your posts. The system works in three
-      steps:</p>
-    <ol>
-      <li>You provide a topic for your social media post</li>
-      <li>An interviewer agent asks you a targeted question about your post</li>
-      <li>A caption creator agent generates a complete caption with text, hashtags, and emojis</li>
-    </ol>
-    <p>Try it out by entering a topic below and following the prompts!</p>
-  </div>
-
-  <div class="container">
-    <div class="input-group">
-      <input type="text" id="topic-input"
-        placeholder="Enter your social media post topic (e.g., Web Development with AI, Sustainable Fashion)"
-        value="Web Development with AI">
-      <button id="start-button">Create Caption</button>
+    <div class="description">
+      <p>This demo uses AI agents to create professional social media captions for your posts. The system works in three
+        steps:</p>
+      <ol>
+        <li>You provide a topic for your social media post</li>
+        <li>An interviewer agent asks you a targeted question about your post</li>
+        <li>A caption creator agent generates a complete caption with text, hashtags, and emojis</li>
+      </ol>
+      <p>Try it out by entering a topic below and following the prompts!</p>
     </div>
 
-    <div id="question-box" class="question-box hidden">
-      <p id="question-text"></p>
-      <div class="input-group">
-        <textarea id="answer-input" placeholder="Type your answer here"></textarea>
-        <button id="submit-answer">Submit</button>
+    <div class="container">
+      <form id="topic-form">
+        <label for="topic-input" class="field-label">Social media post topic</label>
+        <div class="input-group">
+          <input type="text" id="topic-input"
+            placeholder="Enter your social media post topic (e.g., Web Development with AI, Sustainable Fashion)"
+            value="Web Development with AI">
+          <button id="start-button" type="submit">Create Caption</button>
+        </div>
+      </form>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <div id="question-box" class="question-box" hidden>
+        <p id="question-text"></p>
+        <form id="answer-form">
+          <label for="answer-input" class="field-label">Your answer</label>
+          <div class="input-group">
+            <textarea id="answer-input" placeholder="Type your answer here"></textarea>
+            <button id="submit-answer" type="submit">Submit</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="loading" class="loading" hidden>
+        Creating your perfect caption...
+      </div>
+
+      <div id="caption-box" class="caption-box" hidden>
+        <h2>Your Social Media Caption</h2>
+        <div id="caption-content" class="caption-content"></div>
+        <button type="button" id="new-caption-button" style="margin-top: 15px;">Create New Caption</button>
       </div>
     </div>
-
-    <div id="loading" class="loading hidden">
-      Creating your perfect caption...
-    </div>
-
-    <div id="caption-box" class="caption-box hidden">
-      <h3>Your Social Media Caption</h3>
-      <div id="caption-content" class="caption-content"></div>
-      <button id="new-caption-button" style="margin-top: 15px;">Create New Caption</button>
-    </div>
-  </div>
+  </main>
 
   <script type="module">
     import { effect } from "@preact/signals-core";
-    import { ToolCaller, Planner, Human, Agent, Accumulator } from "@paulkinlan/reactive-agent";
+    import { Planner, Human, Agent, Accumulator, Command } from "@paulkinlan/reactive-agent";
 
-    // DOM Elements
-    const topicInput = document.getElementById('topic-input');
-    const startButton = document.getElementById('start-button');
-    const questionBox = document.getElementById('question-box');
-    const questionText = document.getElementById('question-text');
-    const answerInput = document.getElementById('answer-input');
-    const submitAnswer = document.getElementById('submit-answer');
-    const loadingElement = document.getElementById('loading');
-    const captionBox = document.getElementById('caption-box');
-    const captionContent = document.getElementById('caption-content');
-    const newCaptionButton = document.getElementById('new-caption-button');
+    const topicForm = document.getElementById("topic-form");
+    const topicInput = document.getElementById("topic-input");
+    const questionBox = document.getElementById("question-box");
+    const questionText = document.getElementById("question-text");
+    const answerForm = document.getElementById("answer-form");
+    const answerInput = document.getElementById("answer-input");
+    const loadingElement = document.getElementById("loading");
+    const statusBanner = document.getElementById("status-banner");
+    const captionBox = document.getElementById("caption-box");
+    const captionContent = document.getElementById("caption-content");
+    const newCaptionButton = document.getElementById("new-caption-button");
 
-    // Create agents
     const interviewer = new Agent({
-      persona: `You are an expert interviewer, whose job it is to interview the 
-user to find out what their social media post is about and their goals for
-it. Based on the theme provided in the context and incorporating the history of the interview so far, ask ONE question that allows the user to easily
-and quickly type an answer. You only need to get one basic answer from the user.`,
-      task: `Ask just ONE question that includes what this social media post is
-about and its main goal. You only need to elicit ONE answer.
-Do so in a friendly and casual manner.`
+      persona: `You are an expert interviewer, whose job it is to interview the user to find out what their social media post is about and their goals for it. Based on the theme provided in the context and incorporating the history of the interview so far, ask ONE question that allows the user to easily and quickly type an answer.`,
+      task: `Ask just ONE question that includes what this social media post is about and its main goal. Do so in a friendly and casual manner.`,
     });
 
     const captionCreator = new Agent({
-      persona: `You are an expert social media caption creator. You take user
-input and the summary of the business search results to create an caption such 
-as those found on Instagram that fit this company's profile and client needs.
-As an expert, you will decide on the text, hashtags and emojis needed for the caption.`,
-      task: `Create a complete social media caption based on the user's business and post details and your expert knowledge of the business world and social media.`
+      persona: `You are an expert social media caption creator. You take user input and context to create a caption such as those found on Instagram. Decide on the text, hashtags and emojis needed for the caption.`,
+      task: `Create a complete social media caption based on the user's post details.`,
     });
 
     const interviewPlanner = new Planner({
       task: `Based on the context, come up with ONE question to collect just enough information from the user about the social media post's topic and goals. Return JSON as described above`,
-      loop: interviewer
+      loop: interviewer,
     });
 
-    const human = new Human({});
+    let pendingResolve = null;
+
+    answerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = answerInput.value.trim();
+      if (!answer || !pendingResolve) return;
+      const resolve = pendingResolve;
+      pendingResolve = null;
+      questionBox.hidden = true;
+      loadingElement.hidden = false;
+      answerInput.value = "";
+      resolve(answer);
+    });
+
+    const human = new Human(() => {
+      return new Promise((resolve) => {
+        pendingResolve = resolve;
+      });
+    });
+
     const accumulator = new Accumulator();
 
-    // Start the caption creation process
-    startButton.addEventListener('click', () => {
-      // Reset UI
-      questionBox.classList.add('hidden');
-      captionBox.classList.add('hidden');
-      loadingElement.classList.remove('hidden');
+    if ("LanguageModel" in globalThis && typeof globalThis.LanguageModel?.availability === "function") {
+      globalThis.LanguageModel.availability().then((status) => {
+        if (status !== "available") {
+          statusBanner.textContent = `Chrome Prompt API model status: ${status}. On-device generation requires the Gemini Nano model.`;
+          statusBanner.hidden = false;
+        }
+      });
+    } else if (!("ai" in globalThis)) {
+      statusBanner.textContent = "Chrome Prompt API is not enabled in this browser.";
+      statusBanner.hidden = false;
+    }
 
-      // Set the topic from the input
-      const topic = topicInput.value.trim() || 'Social Media Marketing';
+    topicForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      questionBox.hidden = true;
+      captionBox.hidden = true;
+      statusBanner.hidden = true;
+      loadingElement.hidden = false;
+
+      const topic = topicInput.value.trim() || "Social Media Marketing";
       interviewPlanner.context.value = topic;
     });
 
-    // Handle answer submission
-    submitAnswer.addEventListener('click', () => {
-      const answer = answerInput.value.trim();
-      if (!answer) return;
-
-      // Hide question box and show loading
-      questionBox.classList.add('hidden');
-      loadingElement.classList.remove('hidden');
-
-      // Set the human response
-      human.response.value = answer;
-
-      // Clear the input
-      answerInput.value = '';
+    newCaptionButton.addEventListener("click", () => {
+      captionBox.hidden = true;
+      topicForm.requestSubmit();
     });
 
-    // Create a new caption
-    newCaptionButton.addEventListener('click', () => {
-      // Reset UI
-      captionBox.classList.add('hidden');
-
-      // Start the process again
-      startButton.click();
-    });
-
-    // Effect to handle interviewer responses
     effect(() => {
-      if (!interviewer.response.value) return;
+      const error =
+        interviewPlanner.error.value ||
+        interviewer.error.value ||
+        captionCreator.error.value ||
+        human.error.value;
+      if (!error) return;
+      loadingElement.hidden = true;
+      statusBanner.textContent = error.message;
+      statusBanner.hidden = false;
+    });
 
-      // Display the question in the UI
+    effect(() => {
+      if (!interviewer.response.value || interviewer.response.value === Command.STOP) return;
+
       questionText.textContent = interviewer.response.value;
-
-      // Hide loading and show question box
-      loadingElement.classList.add('hidden');
-      questionBox.classList.remove('hidden');
-
-      // Set the human context
+      loadingElement.hidden = true;
+      questionBox.hidden = false;
       human.context.value = interviewer.response.value;
     });
 
-    // Effect to handle accumulator responses
     effect(() => {
+      if (!human.response.value || human.response.value === Command.STOP) return;
       accumulator.context.value = human.response.value;
+      accumulator.context.value = Command.STOP;
     });
 
-    // Effect to create caption when we have both question and answer
     effect(() => {
-      if (interviewPlanner.response.value == undefined ||
-        accumulator.response.value == undefined ||
-        accumulator.response.value.length == 0) {
-        return;
+      const planResults = interviewPlanner.response.value;
+      const answers = accumulator.response.value;
+      if (!Array.isArray(planResults) || planResults.length === 0) return;
+      if (!Array.isArray(answers) || answers.length === 0) return;
+
+      const firstStep = planResults[0];
+      const question = firstStep?.immediateResult || firstStep?.task || "";
+      captionCreator.context.value = `Question to user: ${question}\nAnswer from user: ${answers[0]}`;
+    });
+
+    effect(() => {
+      const caption = captionCreator.response.value;
+      if (!caption || caption === Command.STOP) return;
+
+      captionContent.replaceChildren();
+      const pattern = /#(\w+)/g;
+      let lastIndex = 0;
+      for (const match of String(caption).matchAll(pattern)) {
+        if (match.index > lastIndex) {
+          captionContent.append(document.createTextNode(caption.slice(lastIndex, match.index)));
+        }
+        const span = document.createElement("span");
+        span.className = "hashtags";
+        span.textContent = match[0];
+        captionContent.append(span);
+        lastIndex = match.index + match[0].length;
+      }
+      if (lastIndex < String(caption).length) {
+        captionContent.append(document.createTextNode(String(caption).slice(lastIndex)));
       }
 
-      // Join these two together for the caption creator
-      captionCreator.context.value = ` 
-Question to user: ${interviewPlanner.response.value[0]}
-Answer from user: ${accumulator.response.value[0]}`;
-    });
-
-    // Effect to display the caption
-    effect(() => {
-      if (!captionCreator.response.value) return;
-
-      console.log("Caption: ", captionCreator.response.value);
-
-      // Format the caption with hashtags highlighted
-      let formattedCaption = captionCreator.response.value;
-
-      // Highlight hashtags
-      formattedCaption = formattedCaption.replace(/#(\w+)/g, '<span class="hashtags">#$1</span>');
-
-      // Display the caption
-      captionContent.innerHTML = formattedCaption;
-
-      // Hide loading and show caption box
-      loadingElement.classList.add('hidden');
-      captionBox.classList.remove('hidden');
+      loadingElement.hidden = true;
+      captionBox.hidden = false;
     });
   </script>
 </body>

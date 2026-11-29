@@ -4,26 +4,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tool Caller Demo</title>
+  <title>Tool Caller Demo | Reactive Agent</title>
+  <link rel="icon" href="data:," />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0f172a);
+      --text: light-dark(#1e293b, #f1f5f9);
+      --muted: light-dark(#475569, #cbd5e1);
+      --surface: light-dark(#f8fafc, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --focus: light-dark(#0b57d0, #fbbf24);
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
     }
 
     h1 {
-      color: #2c3e50;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
 
     .description {
-      background-color: #f8f9fa;
+      background-color: var(--surface);
       padding: 15px;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -31,6 +44,12 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     .input-group {
@@ -41,61 +60,69 @@
 
     input,
     button {
-      padding: 10px;
+      padding: 10px 14px;
       font-size: 16px;
+      font-family: inherit;
     }
 
     input {
       flex-grow: 1;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border);
       border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
     }
 
     button {
-      background-color: #2ecc71;
-      color: white;
+      background-color: #15803d;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     button:hover {
-      background-color: #27ae60;
+      background-color: #166534;
     }
 
     .preset-buttons {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     .preset-button {
-      background-color: #3498db;
-      color: white;
-      border: none;
-      border-radius: 4px;
+      background-color: #1d4ed8;
+      color: #ffffff;
       padding: 8px 12px;
-      cursor: pointer;
       font-size: 14px;
     }
 
     .preset-button:hover {
-      background-color: #2980b9;
+      background-color: #1e40af;
+    }
+
+    .status-banner {
+      background-color: light-dark(#fef3c7, #451a03);
+      color: light-dark(#78350f, #fde68a);
+      padding: 12px 15px;
+      border-radius: 6px;
+      border-left: 5px solid #d97706;
     }
 
     .result-container {
-      background-color: #f0f7ff;
+      background-color: var(--surface);
       padding: 15px;
       border-radius: 5px;
-      border-left: 5px solid #3498db;
-      margin-top: 20px;
+      border-left: 5px solid #1d4ed8;
     }
 
     .tool-info {
       margin-top: 10px;
       font-size: 14px;
-      color: #7f8c8d;
+      color: var(--muted);
       font-style: italic;
     }
 
@@ -105,172 +132,182 @@
     }
 
     .history {
-      margin-top: 30px;
+      margin-top: 12px;
     }
 
     .history-item {
       padding: 10px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--border);
     }
 
     .query {
-      color: #2c3e50;
-      font-weight: bold;
+      font-weight: 700;
     }
 
     .response {
-      color: #27ae60;
+      color: light-dark(#15803d, #86efac);
     }
 
     .tool-name {
       display: inline-block;
-      background-color: #e74c3c;
-      color: white;
+      background-color: #b91c1c;
+      color: #ffffff;
       padding: 2px 6px;
       border-radius: 3px;
       font-size: 12px;
-      margin-right: 5px;
+      margin-right: 6px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :where(a, button, input):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Tool Caller Demo</h1>
+  <main>
+    <h1>Tool Caller Demo</h1>
 
-  <div class="description">
-    <p>The Tool Caller is an Agent that automatically determines which function to call based on your prompt. It
-      analyzes your request and selects the most appropriate tool from its available options.</p>
-    <p>In this demo, the Tool Caller has access to two functions:</p>
-    <ul>
-      <li><strong>getWeather</strong>: Gets the weather for a specified location</li>
-      <li><strong>getTime</strong>: Gets the current time for a specified location</li>
-    </ul>
-    <p>Try asking about the weather or time in different locations, or use the preset buttons below!</p>
-  </div>
-
-  <div class="container">
-    <div class="input-group">
-      <input type="text" id="query-input" placeholder="Ask about weather or time (e.g., What's the weather in Tokyo?)">
-      <button id="submit-button">Ask</button>
+    <div class="description">
+      <p>The Tool Caller is an Agent that automatically determines which function to call based on your prompt. It
+        analyzes your request and selects the most appropriate tool from its available options.</p>
+      <p>In this demo, the Tool Caller has access to two functions:</p>
+      <ul>
+        <li><strong>getWeather</strong>: Gets the weather for a specified location</li>
+        <li><strong>getTime</strong>: Gets the current time for a specified location</li>
+      </ul>
+      <p>Try asking about the weather or time in different locations, or use the preset buttons below!</p>
     </div>
 
-    <div class="preset-buttons">
-      <button class="preset-button" data-query="What is the weather in London?">Weather in London</button>
-      <button class="preset-button" data-query="What is the weather in Tokyo?">Weather in Tokyo</button>
-      <button class="preset-button" data-query="What is the weather in New York?">Weather in New York</button>
-      <button class="preset-button" data-query="What is the time in Paris?">Time in Paris</button>
-      <button class="preset-button" data-query="What is the time in Sydney?">Time in Sydney</button>
-      <button class="preset-button" data-query="What is the time in Wales?">Time in Wales</button>
-    </div>
+    <div class="container">
+      <form id="query-form">
+        <label for="query-input" class="field-label">Ask a question</label>
+        <div class="input-group">
+          <input type="text" id="query-input" placeholder="Ask about weather or time (e.g., What's the weather in Tokyo?)">
+          <button id="submit-button" type="submit">Ask</button>
+        </div>
+      </form>
 
-    <div id="result-container" class="result-container" style="display: none;">
-      <h3>Result</h3>
-      <div id="result" class="result"></div>
-      <div id="tool-info" class="tool-info"></div>
-    </div>
+      <div class="preset-buttons">
+        <button type="button" class="preset-button" data-query="What is the weather in London?">Weather in London</button>
+        <button type="button" class="preset-button" data-query="What is the weather in Tokyo?">Weather in Tokyo</button>
+        <button type="button" class="preset-button" data-query="What is the weather in New York?">Weather in New York</button>
+        <button type="button" class="preset-button" data-query="What is the time in Paris?">Time in Paris</button>
+        <button type="button" class="preset-button" data-query="What is the time in Sydney?">Time in Sydney</button>
+        <button type="button" class="preset-button" data-query="What is the time in Wales?">Time in Wales</button>
+      </div>
 
-    <div class="history">
-      <h3>Query History</h3>
-      <div id="history-list"></div>
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <div id="result-container" class="result-container" hidden>
+        <h2>Result</h2>
+        <div id="result" class="result"></div>
+        <div id="tool-info" class="tool-info"></div>
+      </div>
+
+      <div class="history">
+        <h2>Query History</h2>
+        <div id="history-list"></div>
+      </div>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { effect } from "@preact/signals-core";
     import { ToolCaller } from "@paulkinlan/reactive-agent";
 
-    // DOM Elements
-    const queryInput = document.getElementById('query-input');
-    const submitButton = document.getElementById('submit-button');
-    const resultContainer = document.getElementById('result-container');
-    const resultElement = document.getElementById('result');
-    const toolInfoElement = document.getElementById('tool-info');
-    const historyList = document.getElementById('history-list');
-    const presetButtons = document.querySelectorAll('.preset-button');
+    const queryForm = document.getElementById("query-form");
+    const queryInput = document.getElementById("query-input");
+    const resultContainer = document.getElementById("result-container");
+    const resultElement = document.getElementById("result");
+    const toolInfoElement = document.getElementById("tool-info");
+    const historyList = document.getElementById("history-list");
+    const statusBanner = document.getElementById("status-banner");
+    const presetButtons = document.querySelectorAll(".preset-button");
 
-    // Create the tool caller with two tools
     const toolCaller = new ToolCaller({
-      tools: [{
-        func: function getWeather(location) { return `It's Hot in ${location}`; },
-        description: "Get the weather for a given location"
-      },
-      {
-        func: function getTime(location) {
-          return Date.now();
+      tools: [
+        {
+          func: function getWeather(location) {
+            return `It's Hot in ${location}`;
+          },
+          description: "Get the weather for a given location",
         },
-        description: "Get the time for a given location"
-      }]
+        {
+          func: function getTime(location) {
+            return `${new Date().toISOString()} (${location})`;
+          },
+          description: "Get the time for a given location",
+        },
+      ],
     });
 
-    // Track the last query and response
-    let lastQuery = '';
-    let lastResponse = '';
-    let lastTool = '';
+    let lastQuery = "";
 
-    // Handle query submission
-    submitButton.addEventListener('click', () => {
+    queryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
       const query = queryInput.value.trim();
       if (!query) return;
 
-      // Set the query as the context for the tool caller
+      statusBanner.hidden = true;
       toolCaller.context.value = query;
-
-      // Clear the input
-      queryInput.value = '';
+      queryInput.value = "";
     });
 
-    // Handle preset button clicks
-    presetButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const query = button.getAttribute('data-query');
-
-        // Set the query as the context for the tool caller
+    presetButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const query = button.getAttribute("data-query");
+        if (!query) return;
+        statusBanner.hidden = true;
         toolCaller.context.value = query;
-
-        // Update the input field with the query
         queryInput.value = query;
       });
     });
 
-    // Effect to handle tool caller responses
     effect(() => {
-      if (!toolCaller.response.value) return;
+      const error = toolCaller.error.value;
+      if (!error) return;
+      statusBanner.textContent = error.message;
+      statusBanner.hidden = false;
+    });
 
-      // Get the response
+    effect(() => {
       const response = toolCaller.response.value;
+      if (response == undefined) return;
 
-      // Determine which tool was called
-      let toolName = toolCaller.response.value.toString();
-
-      // Update the result container
-      resultElement.textContent = response;
+      const toolName = toolCaller.lastTool.value || "unknown";
+      resultElement.textContent = String(response);
       toolInfoElement.textContent = `Tool used: ${toolName}`;
-      resultContainer.style.display = 'block';
+      resultContainer.hidden = false;
 
-      // Add to history if it's a new query
-      if (toolCaller.context.value !== lastQuery) {
+      if (toolCaller.context.value && toolCaller.context.value !== lastQuery) {
         lastQuery = toolCaller.context.value;
-        lastResponse = response;
-        lastTool = toolName;
 
-        // Create a history item
-        const historyItem = document.createElement('div');
-        historyItem.className = 'history-item';
-        historyItem.innerHTML = `
-          <div class="query">Q: ${lastQuery}</div>
-          <div class="response"><span class="tool-name">${lastTool}</span> A: ${lastResponse}</div>
-        `;
+        const historyItem = document.createElement("div");
+        historyItem.className = "history-item";
 
-        // Add to the top of the history list
-        if (historyList.firstChild) {
-          historyList.insertBefore(historyItem, historyList.firstChild);
-        } else {
-          historyList.appendChild(historyItem);
-        }
+        const queryDiv = document.createElement("div");
+        queryDiv.className = "query";
+        queryDiv.textContent = `Q: ${lastQuery}`;
+
+        const responseDiv = document.createElement("div");
+        responseDiv.className = "response";
+
+        const toolBadge = document.createElement("span");
+        toolBadge.className = "tool-name";
+        toolBadge.textContent = toolName;
+
+        responseDiv.append(toolBadge, document.createTextNode(` A: ${response}`));
+        historyItem.append(queryDiv, responseDiv);
+        historyList.prepend(historyItem);
       }
     });
 
-    // Initialize with a default query
     toolCaller.context.value = "What is the weather in London?";
   </script>
 </body>
